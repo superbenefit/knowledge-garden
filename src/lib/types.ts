@@ -1,27 +1,30 @@
-/** Content type identifiers matching the knowledge-server's canonical types */
-export type ContentType =
-  | "file"
-  | "reference"
-  | "index"
-  | "link"
-  | "tag"
-  | "resource"
-  | "pattern"
-  | "practice"
-  | "primitive"
-  | "protocol"
-  | "playbook"
-  | "question"
-  | "story"
-  | "study"
-  | "article"
-  | "guide"
-  | "data"
-  | "person"
-  | "group"
-  | "project"
-  | "place"
-  | "gathering";
+/** Content type identifiers, in the order of knowledge-server's ContentTypeSchema */
+export const CONTENT_TYPES = [
+  "file",
+  "reference",
+  "index",
+  "link",
+  "tag",
+  "resource",
+  "pattern",
+  "practice",
+  "primitive",
+  "protocol",
+  "playbook",
+  "question",
+  "story",
+  "study",
+  "article",
+  "guide",
+  "data",
+  "person",
+  "group",
+  "project",
+  "place",
+  "gathering",
+] as const;
+
+export type ContentType = (typeof CONTENT_TYPES)[number];
 
 /** Category groupings derived from content type */
 export type TypeCategory =

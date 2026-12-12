@@ -27,8 +27,9 @@ npm run preview
 
 ## How content gets in
 
-- `src/content.config.ts` defines one collection, `knowledge`, with the loader in `src/loaders/r2-knowledge-loader.ts`. The bucket URL is set there.
-- The loader reads the manifest at `indexes/all-content.json`, fetches every key in `metadata.keys` and `metadata.indexKeys`, and stores each document's metadata plus `contentType`, `path` and `body`. It writes every key in `metadata.attachmentKeys` to `public/attachments/`.
+- `src/content.config.ts` defines one collection, `knowledge`, with the loader in `src/loaders/r2-knowledge-loader.ts` and a zod schema (`z` from `astro/zod`). The bucket URL is set there.
+- The schema follows knowledge-server's `R2DocumentSchema`: `contentType` (one of `CONTENT_TYPES` in `src/lib/types.ts`), `path` and `body` are required, and frontmatter keys pass through unchanged.
+- The loader reads the manifest at `indexes/all-content.json`, fetches every key in `metadata.keys` and `metadata.indexKeys`, validates each document's metadata plus `contentType`, `path` and `body` with `parseData()`, and stores it. It writes every key in `metadata.attachmentKeys` to `public/attachments/`.
 - Pages call `getCollection("knowledge")` and filter by `contentType` or by `path` (the docs section uses paths under `docs/`). `fromCollectionEntry()` in `src/lib/types.ts` turns an entry into a `Document`.
 - Document bodies render through `renderMarkdown()` in `src/lib/markdown.ts` (unified with remark-gfm, remark-obsidian, rehype-raw, rehype-callouts, rehype-slug). The `markdown.processor` in `astro.config.mjs` only applies to `.md` files under `src/pages`.
 
@@ -60,8 +61,6 @@ tests/integration/      build output tests, skipped by default (need a build fir
 
 - Search (`src/pages/search.astro`) and the graph view (`src/pages/graph.astro`) are placeholders.
 - `src/middleware.ts` sets security and cache headers, but in a static build middleware runs only at build time, so those headers are not sent in production.
-- `src/pages/api/codemap.md` is a leftover file that builds a page at `/api/codemap/`.
-- `@superbenefit/knowledge-schemas` is a `file:../knowledge-server/packages/schemas` dependency. No source file imports it.
 
 ## Rules
 
