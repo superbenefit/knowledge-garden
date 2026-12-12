@@ -3,7 +3,7 @@ import { r2KnowledgeLoader } from "./loaders/r2-knowledge-loader";
 
 const knowledge = defineCollection({
   loader: r2KnowledgeLoader({
-    bucketUrl: "https://knowledge-bucket.superbenefit.dev",
+    bucketUrl: "https://knowledge-bucket.superbenefit.org",
   }),
 });
 

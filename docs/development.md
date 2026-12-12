@@ -29,7 +29,7 @@ npm install
 npm run dev
 ```
 
-The dev server starts at `http://localhost:4321`. It fetches content from the R2 bucket at `R2_BUCKET_URL` (set in `.dev.vars`).
+The dev server starts at `http://localhost:4321`. It fetches content from the R2 bucket at `https://knowledge-bucket.superbenefit.org`, set in `src/content.config.ts`.
 
 ### Hot Reload
 

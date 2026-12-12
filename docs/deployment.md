@@ -44,15 +44,9 @@ npm run build
 npx wrangler deploy
 ```
 
-## Environment Variables
+## Content Source
 
-Required environment variables (set in Cloudflare dashboard or `.dev.vars`):
-
-| Variable | Description |
-|----------|-------------|
-| `R2_BUCKET_URL` | URL to the R2 bucket (e.g., `https://knowledge-bucket.superbenefit.dev`) |
-
-The site fetches content from this R2 bucket at build time. No API tokens are needed since the bucket is configured with a public custom domain.
+The site fetches content at build time from the public R2 bucket at `https://knowledge-bucket.superbenefit.org`. The URL is set in `src/content.config.ts`. No API tokens or environment variables are needed.
 
 ## Build Output
 
