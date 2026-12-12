@@ -13,9 +13,9 @@ interface Manifest {
 export function r2KnowledgeLoader({ bucketUrl }: { bucketUrl: string }): Loader {
   return {
     name: "r2-knowledge-loader",
-    async load({ store, logger }) {
+    async load({ store, logger, parseData }) {
       if (!bucketUrl) {
-        throw new Error("R2_BUCKET_URL environment variable is not set");
+        throw new Error("bucketUrl is not set");
       }
 
       store.clear();
@@ -37,7 +37,7 @@ export function r2KnowledgeLoader({ bucketUrl }: { bucketUrl: string }): Loader 
             return;
           }
           const doc = await res.json();
-          store.set({
+          const data = await parseData({
             id: key,
             data: {
               ...doc.metadata,
@@ -46,6 +46,7 @@ export function r2KnowledgeLoader({ bucketUrl }: { bucketUrl: string }): Loader 
               body: doc.content,
             },
           });
+          store.set({ id: key, data });
         }),
       );
 

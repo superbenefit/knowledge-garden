@@ -26,19 +26,19 @@ The Knowledge Garden is an Astro v6 static site deployed on Cloudflare Workers. 
 
 ## Data Layer
 
-Content is stored as JSON documents in an R2 bucket under the `content/` prefix. Each document follows the `R2Document` schema from `@superbenefit/knowledge-schemas`.
+Content is stored as JSON documents in an R2 bucket under the `content/` prefix. Each document has the shape of knowledge-server's `R2DocumentSchema` (`src/types/storage.ts` in that repo).
 
 ### Content Collection Loader (`src/loaders/r2-knowledge-loader.ts`)
 
 The custom Astro loader connects to R2 via public fetch (no credentials needed):
 
-- `load()` — fetches a manifest from R2, then fetches all content objects in parallel
+- `load()` — fetches a manifest from R2, then fetches all content objects in parallel and validates each with `parseData()` against the collection schema
 - Downloads attachments to `public/attachments/` at build time
 - No API tokens required — uses public custom domain
 
 ### Collection Configuration (`src/content.config.ts`)
 
-A single "knowledge" collection is registered using `defineCollection()`. Type and path filtering happens at query time in pages.
+A single "knowledge" collection is registered using `defineCollection()`. Its zod schema (`z` from `astro/zod`) requires `contentType` (one of `CONTENT_TYPES` in `src/lib/types.ts`), `path` and `body`, and passes every frontmatter key through. Type and path filtering happens at query time in pages.
 
 ### Data Access Pattern
 
