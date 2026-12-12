@@ -19,6 +19,8 @@ jobs:
       - run: npm ci
       # astro check and astro build both sync content from the public
       # knowledge bucket (src/content.config.ts), so they need network access.
+      # Until the bucket's hostname lets GitHub-hosted runners through
+      # (it answers them with 403 today), these steps fail in CI.
       - run: npm run check
       - run: npm test
       - run: npm run build
