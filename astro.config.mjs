@@ -1,4 +1,5 @@
 import { defineConfig } from "astro/config";
+import { unified } from "@astrojs/markdown-remark";
 import react from "@astrojs/react";
 import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
@@ -16,7 +17,9 @@ export default defineConfig({
     plugins: [tailwindcss()],
   },
   markdown: {
-    remarkPlugins: [remarkGfm, remarkObsidian],
-    rehypePlugins: [rehypeRaw, rehypeCallouts, rehypeSlug],
+    processor: unified({
+      remarkPlugins: [remarkGfm, remarkObsidian],
+      rehypePlugins: [rehypeRaw, rehypeCallouts, rehypeSlug],
+    }),
   },
 });
