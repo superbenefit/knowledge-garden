@@ -67,4 +67,4 @@ tests/integration/      build output tests, skipped by default (need a build fir
 - AGENTS.md is the only agent instructions file. Don't add a CLAUDE.md.
 - Never commit `.claude/settings.local.json`.
 - Keep optional props compatible with `exactOptionalPropertyTypes`, for example `{...(value != null && { prop: value })}`.
-- Run `npm run check`, `npm test` and `npm run build` before opening a pull request. CI runs only `npm ci` and `npm test`, since `check` and `build` need the bucket.
+- Run `npm run check`, `npm test` and `npm run build` before opening a pull request.
