@@ -24,7 +24,8 @@ const { title, description } = Astro.props;
     </script>
     <title>{title}</title>
     <SEOHead title={title} {...(description != null && { description })} />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   </head>
   <body>
     <div class="page-grid">
