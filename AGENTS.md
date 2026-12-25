@@ -29,7 +29,7 @@ npm run preview
 
 - `src/content.config.ts` defines one collection, `knowledge`, with the loader in `src/loaders/r2-knowledge-loader.ts` and a zod schema (`z` from `astro/zod`). The bucket URL is set there.
 - The schema follows knowledge-server's `R2DocumentSchema`: `contentType` (one of `CONTENT_TYPES` in `src/lib/types.ts`), `path` and `body` are required, and frontmatter keys pass through unchanged.
-- The loader reads the manifest at `indexes/all-content.json`, fetches every key in `metadata.keys` and `metadata.indexKeys`, validates each document's metadata plus `contentType`, `path` and `body` with `parseData()`, and stores it. It writes every key in `metadata.attachmentKeys` to `public/attachments/`.
+- The loader reads the manifest at `indexes/all-content.json`, fetches every key in `metadata.keys` and `metadata.indexKeys`, validates each document's metadata plus `contentType`, `path` and `body` with `parseData()`, and stores it. It writes every key in `metadata.attachmentKeys` to `public/attachments/`. If something in the manifest can't be read, the build fails, so a deploy never drops pages; only a file that is gone (404) is skipped.
 - Pages call `getCollection("knowledge")` and filter by `contentType` or by `path` (the docs section uses paths under `docs/`). `fromCollectionEntry()` in `src/lib/types.ts` turns an entry into a `Document`.
 - Document bodies render through `renderMarkdown()` in `src/lib/markdown.ts` (unified with remark-gfm, remark-obsidian, rehype-raw, rehype-callouts, rehype-slug). The `markdown.processor` in `astro.config.mjs` only applies to `.md` files under `src/pages`.
 

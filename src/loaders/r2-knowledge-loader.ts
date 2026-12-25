@@ -5,10 +5,12 @@ import { join, dirname } from "node:path";
 interface Manifest {
   metadata: {
     keys: string[];
-    indexKeys: string[];
-    attachmentKeys: string[];
+    indexKeys?: string[];
+    attachmentKeys?: string[];
   };
 }
+
+const MANIFEST_KEY = "indexes/all-content.json";
 
 export function r2KnowledgeLoader({ bucketUrl }: { bucketUrl: string }): Loader {
   return {
@@ -18,24 +20,25 @@ export function r2KnowledgeLoader({ bucketUrl }: { bucketUrl: string }): Loader 
         throw new Error("bucketUrl is not set");
       }
 
-      store.clear();
+      // Fails the build rather than publish a site with pages missing. Only a
+      // 404 is let through: the file was removed after the manifest was written.
+      const read = async (key: string): Promise<Response | null> => {
+        const res = await fetch(`${bucketUrl}/${key}`);
+        if (res.ok) return res;
+        if (res.status !== 404) throw new Error(`Could not read ${key}: ${res.status}`);
+        logger.warn(`Skipping ${key}: ${res.status}`);
+        return null;
+      };
 
-      const manifestRes = await fetch(`${bucketUrl}/indexes/all-content.json`);
-      if (!manifestRes.ok) throw new Error(`Manifest fetch failed: ${manifestRes.status}`);
-      const manifest = (await manifestRes.json()) as Manifest;
-      const keys = manifest.metadata.keys as string[];
-      const indexKeys = (manifest.metadata.indexKeys as string[]) ?? [];
-      const attachmentKeys = (manifest.metadata.attachmentKeys as string[]) ?? [];
+      const manifestRes = await fetch(`${bucketUrl}/${MANIFEST_KEY}`);
+      if (!manifestRes.ok) throw new Error(`Could not read ${MANIFEST_KEY}: ${manifestRes.status}`);
+      const { keys, indexKeys = [], attachmentKeys = [] } = ((await manifestRes.json()) as Manifest).metadata;
       logger.info(`Manifest: ${keys.length} content keys, ${indexKeys.length} index keys, ${attachmentKeys.length} attachment keys`);
 
-      const allDocKeys = [...keys, ...indexKeys];
-      await Promise.all(
-        allDocKeys.map(async (key) => {
-          const res = await fetch(`${bucketUrl}/${key}`);
-          if (!res.ok) {
-            logger.warn(`Skipping ${key}: ${res.status}`);
-            return;
-          }
+      const entries = await Promise.all(
+        [...keys, ...indexKeys].map(async (key) => {
+          const res = await read(key);
+          if (!res) return null;
           const doc = await res.json();
           const data = await parseData({
             id: key,
@@ -46,7 +49,7 @@ export function r2KnowledgeLoader({ bucketUrl }: { bucketUrl: string }): Loader 
               body: doc.content,
             },
           });
-          store.set({ id: key, data });
+          return { id: key, data };
         }),
       );
 
@@ -54,17 +57,16 @@ export function r2KnowledgeLoader({ bucketUrl }: { bucketUrl: string }): Loader 
       mkdirSync(attachmentsDir, { recursive: true });
 
       for (const key of attachmentKeys) {
-        const res = await fetch(`${bucketUrl}/${key}`);
-        if (!res.ok) {
-          logger.warn(`Skipping attachment ${key}: ${res.status}`);
-          continue;
-        }
-        const buffer = await res.arrayBuffer();
-        const relativePath = key.replace(/^attachments\//, "");
-        const filePath = join(attachmentsDir, relativePath);
+        const res = await read(key);
+        if (!res) continue;
+        const filePath = join(attachmentsDir, key.replace(/^attachments\//, ""));
         mkdirSync(dirname(filePath), { recursive: true });
-        writeFileSync(filePath, Buffer.from(buffer));
+        writeFileSync(filePath, Buffer.from(await res.arrayBuffer()));
       }
+
+      // Replace the stored content only once everything has been read
+      store.clear();
+      for (const entry of entries) if (entry) store.set(entry);
 
       logger.info(`Loaded entries from R2`);
     },
