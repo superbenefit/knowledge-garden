@@ -45,8 +45,8 @@ src/
   pages/                [type]/, docs/, tags/, index, search, graph, 404, 500
                         lexicon/, people/, groups/, projects/ redirect to [type] pages
   styles/global.css
-tests/lib/              unit tests
-tests/integration/      build output tests, skipped by default (need a build first)
+tests/lib/              tests of src/lib
+tests/loaders/          tests of the loader, with a stand-in for the bucket
 ```
 
 ## Deploy
