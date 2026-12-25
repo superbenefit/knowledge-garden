@@ -79,3 +79,13 @@ it("leaves out what was removed after the manifest was written", async () => {
   expect(existsSync(join(project, "public/attachments/deep/a.png"))).toBe(false);
   expect(warn).toHaveBeenCalledTimes(2);
 });
+
+it.each(["indexes/all-content.json", "content/tag/dao.json", "attachments/deep/a.png"])(
+  "fails, and keeps the content it has, when %s can not be read",
+  async (key) => {
+    store.set("content/tag/old.json", {});
+    bucket[key] = 503;
+    await expect(load()).rejects.toThrow(`${key}: 503`);
+    expect([...store.keys()]).toEqual(["content/tag/old.json"]);
+  },
+);
