@@ -1,6 +1,8 @@
 import type { Loader } from "astro/loaders";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join, dirname } from "node:path";
+import { resolveLinks } from "../lib/links";
+import { addressOf } from "../lib/types";
 
 interface Manifest {
   metadata: {
@@ -64,9 +66,16 @@ export function r2KnowledgeLoader({ bucketUrl }: { bucketUrl: string }): Loader 
         writeFileSync(filePath, Buffer.from(await res.arrayBuffer()));
       }
 
+      const addresses = new Map(attachmentKeys.map((key) => [key, `/${key.split("/").map(encodeURIComponent).join("/")}`]));
+      for (const entry of entries) if (entry) addresses.set(entry.data.path as string, addressOf(entry.id, entry.data));
+
       // Replace the stored content only once everything has been read
       store.clear();
-      for (const entry of entries) if (entry) store.set(entry);
+      for (const entry of entries) {
+        if (!entry) continue;
+        const { body, path } = entry.data as { body: string; path: string };
+        store.set({ id: entry.id, data: { ...entry.data, body: resolveLinks(body, path, addresses) } });
+      }
 
       logger.info(`Loaded entries from R2`);
     },
