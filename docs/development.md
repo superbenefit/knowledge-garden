@@ -58,11 +58,9 @@ tests/
   lib/
     types.test.ts         Type validation + fromCollectionEntry (23 tests)
     markdown.test.ts      Markdown rendering (6 tests)
-  integration/
-    build.test.ts         Build output verification (skipped by default)
+  loaders/
+    r2-knowledge-loader.test.ts  The loader, with a stand-in for the bucket
 ```
-
-Integration tests are skipped by default because they require a prior `npm run build`.
 
 ## Project Conventions
 
