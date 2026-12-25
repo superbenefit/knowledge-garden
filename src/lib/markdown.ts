@@ -14,18 +14,31 @@ export interface Heading {
   text: string;
 }
 
+interface HtmlNode {
+  type: string;
+  tagName?: string;
+  properties?: Record<string, unknown>;
+  value?: string;
+  children?: HtmlNode[];
+}
+
+/** The text a reader sees in a node, with entities such as &amp; decoded */
+function textOf(node: HtmlNode): string {
+  return node.type === "text" ? (node.value ?? "") : (node.children ?? []).map(textOf).join("");
+}
+
 /** Extract h2/h3 headings with IDs from rendered HTML (for table of contents) */
 export function extractHeadings(html: string): Heading[] {
   const headings: Heading[] = [];
-  const regex = /<h([23])\s[^>]*id="([^"]+)"[^>]*>(.*?)<\/h[23]>/gi;
-  let match;
-  while ((match = regex.exec(html)) !== null) {
-    headings.push({
-      depth: parseInt(match[1]!, 10),
-      slug: match[2]!,
-      text: match[3]!.replace(/<[^>]+>/g, "").trim(),
-    });
-  }
+  const visit = (node: HtmlNode) => {
+    const id = node.properties?.id;
+    if (node.tagName === "h2" || node.tagName === "h3") {
+      const text = textOf(node).trim();
+      if (typeof id === "string" && id && text) headings.push({ depth: Number(node.tagName[1]), slug: id, text });
+    }
+    node.children?.forEach(visit);
+  };
+  visit(unified().use(rehypeRaw).runSync({ type: "root", children: [{ type: "raw", value: html }] }) as HtmlNode);
   return headings;
 }
 

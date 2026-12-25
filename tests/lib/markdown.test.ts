@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { renderMarkdown } from "@/lib/markdown";
+import { extractHeadings, renderMarkdown } from "@/lib/markdown";
 
 describe("renderMarkdown", () => {
   it("renders a heading", async () => {
@@ -35,5 +35,15 @@ describe("renderMarkdown", () => {
   it("generates heading slugs via rehype-slug", async () => {
     const html = await renderMarkdown("## My Section");
     expect(html).toContain('id="my-section"');
+  });
+});
+
+describe("extractHeadings", () => {
+  it("gives the h2 and h3 headings as they read on the page", async () => {
+    const html = await renderMarkdown("# Title\n\n## Roles & *Duties*\n\n### Use `a < b`\n\n##\n\n#### Detail");
+    expect(extractHeadings(html)).toEqual([
+      { depth: 2, slug: "roles--duties", text: "Roles & Duties" },
+      { depth: 3, slug: "use-a--b", text: "Use a < b" },
+    ]);
   });
 });
