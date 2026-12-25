@@ -173,6 +173,13 @@ export function fromCollectionEntry(
   };
 }
 
+/** The address of a collection entry's page. A page of docs/ has its own place in the docs section. */
+export function addressOf(entryId: string, data: Record<string, unknown>): string {
+  const { id, type, path } = fromCollectionEntry(entryId, data);
+  const page = path?.startsWith("docs/") ? path.replace(/\.md$/, "") : `${type}/${id}`;
+  return `/${page.split("/").map(encodeURIComponent).join("/")}`;
+}
+
 /** Human-readable labels for content types */
 export const TYPE_LABELS: Record<ContentType, string> = {
   file: "File",

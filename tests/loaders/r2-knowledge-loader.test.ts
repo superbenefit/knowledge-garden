@@ -89,3 +89,11 @@ it.each(["indexes/all-content.json", "content/tag/dao.json", "attachments/deep/a
     expect([...store.keys()]).toEqual(["content/tag/old.json"]);
   },
 );
+
+it("points links between documents at their pages", async () => {
+  bucket["content/tag/dao.json"] = { ...doc("DAO"), content: "[Home](docs/home.md), [picture](attachments/deep/a.png), [draft](data/draft.md)" };
+  bucket["indexes/index.json"] = { ...doc("Index", "index"), path: "docs/home.md", content: "[DAO](data/DAO.md)" };
+  await load();
+  expect(store.get("content/tag/dao.json")?.body).toBe("[Home](/docs/home), [picture](/attachments/deep/a.png), draft");
+  expect(store.get("indexes/index.json")?.body).toBe("[DAO](/tag/dao)");
+});
