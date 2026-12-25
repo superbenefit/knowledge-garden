@@ -70,19 +70,14 @@ export function getCategory(type: ContentType | string): TypeCategory {
   if (REFERENCE_TYPES.includes(type as ContentType)) return "reference";
   if (DATA_TYPES.includes(type as ContentType)) return "data";
   if (type === "question") return "question";
-  if (type === "resource" || type === "story" || type === "data")
+  if (type === "resource" || type === "story" || type === "reference" || type === "data")
     return type as TypeCategory;
   return "file";
 }
 
 /** Check if a string is a valid ContentType */
 export function isContentType(value: string): value is ContentType {
-  return (
-    ALL_CONTENT_TYPES.includes(value as ContentType) ||
-    value === "resource" ||
-    value === "story" ||
-    value === "data"
-  );
+  return (CONTENT_TYPES as readonly string[]).includes(value);
 }
 
 // ---------------------------------------------------------------------------

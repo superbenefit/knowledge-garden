@@ -8,6 +8,7 @@ import {
   REFERENCE_TYPES,
   DATA_TYPES,
   ALL_CONTENT_TYPES,
+  CONTENT_TYPES,
   TYPE_LABELS,
 } from "@/lib/types";
 
@@ -49,6 +50,7 @@ describe("types", () => {
       expect(getCategory("resource")).toBe("resource");
       expect(getCategory("story")).toBe("story");
       expect(getCategory("data")).toBe("data");
+      expect(getCategory("reference")).toBe("reference");
     });
 
     it("returns 'file' for unknown types", () => {
@@ -61,6 +63,10 @@ describe("types", () => {
       for (const t of ALL_CONTENT_TYPES) {
         expect(isContentType(t)).toBe(true);
       }
+    });
+
+    it("returns true for every type the loader accepts, so its page is not a redirect to the 404 page", () => {
+      expect(CONTENT_TYPES.filter((type) => !isContentType(type))).toEqual([]);
     });
 
     it("returns true for parent types", () => {
